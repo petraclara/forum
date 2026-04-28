@@ -2,7 +2,7 @@ package handlers
 
 import (
 	"database/sql"
-	"forum/internal/auth"
+	// "forum/internal/auth"
 	"html/template"
 	"log"
 	"net/http"
@@ -14,7 +14,7 @@ type AuthService interface {
 
 type Handler struct {
 	DB   *sql.DB
-	Auth *auth.AuthHandler
+	Auth AuthService
 }
 
 func (h *Handler) RenderTemplate(w http.ResponseWriter, tmplName string, data interface{}) {
