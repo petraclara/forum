@@ -243,3 +243,11 @@
 @media (max-width: 900px) {
     .sidebar { display: none; }
 }
+
+.error{
+    color: red;
+}
+
+.hidden{
+    display: none;
+}
