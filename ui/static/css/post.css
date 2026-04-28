@@ -188,3 +188,11 @@ textarea {
         gap: 1rem;
     }
 }
+
+.errorContent, .errorTitle{
+    color: red;
+}
+
+.hidden{
+    display: none;
+}

@@ -25,7 +25,8 @@
             <form id="post_article" method="POST" action="/sendpost">
                 <div class="form-group">
                     <label for="title">Title</label>
-                    <input type="text" name="postitle" id="title" placeholder="What's on your mind?">
+                    <input class="postTitle" type="text" name="postitle" id="title" placeholder="What's on your mind?">
+                    <p class="errorTitle hidden">Title is empty</p>
                 </div>
 
               <div class="form-group">
@@ -56,42 +57,47 @@
 
                 <div class="form-group">
                     <label for="content">Content</label>
-                    <textarea name="postContent" id="content" placeholder="Write your post here..."></textarea>
+                    <textarea class="postContent" name="postContent" id="content" placeholder="Write your post here..."></textarea>
+                    <p class="errorContent hidden">Content is empty</p>
                 </div>
 
                 <div class="form-footer">
-                    <button type="submit" class="btn-publish">Publish Post</button>
-                    <button type="button" class="btn-cancel">Cancel</button>
+                    <button onclick="checkPost()" class="btn-publish publishPost">Publish Post</button>
+                    <button type="button"  class="btn-cancel" ><a href="/">Cancel</a></button>
                 </div>
             </form>
         </section>
     </main>
 
-<script>
-document.getElementById("post_article").addEventListener("submit", function (e) {
-    const title = document.getElementById("title").value.trim();
-    const content = document.getElementById("content").value.trim();
-    const categories = document.querySelectorAll('input[name="category"]:checked');
+    <script>
+        function checkPost(){
+            const publishPost = document.querySelector(".publishPost")
+            const ContentPost = document.querySelector(".postContent")
+            const titlePost = document.querySelector(".postTitle")
+            const errorTitle = document.querySelector(".errorTitle")
+            const errorContent = document.querySelector(".errorContent")
+            if (titlePost.value == ""){
+                event.preventDefault()
+                errorTitle.classList.remove("hidden")
+                                console.log(publishPost)
 
-    let errors = [];
+            }else if (ContentPost.value == "") {
+                                event.preventDefault()
 
-    if (title === "") {
-        errors.push("Title is required");
-    }
+                errorContent.classList.remove("hidden")
+            }else if (ContentPost == "" && titlePost == "") {
+                                event.preventDefault()
 
-    if (content === "") {
-        errors.push("Content is required");
-    }
+                errorContent.classList.remove("hidden")
+                errorTitle.classList.remove("hidden")
+            }else{
+                errorTitle.classList.add("hidden")
+                errorContent.classList.add("hidden")
+                console.log(publishPost)
+                publishPost.setAttribute("type", "submit")
+            }
+        }
+    </script>
 
-    if (categories.length === 0) {
-        errors.push("Select at least one category");
-    }
-
-    if (errors.length > 0) {
-        e.preventDefault();
-        alert(errors.join("\n"));
-    }
-});
-</script>
 </body>
 </html>  
