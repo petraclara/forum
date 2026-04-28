@@ -14,17 +14,11 @@ type AuthHandler struct {
 }
 
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
-	// http.ServeFile(w, r, "ui/templates/register.html")
-
-	// Firstname := r.FormValue("name")
 	username := r.FormValue("username")
 	email := r.FormValue("email")
 	password := r.FormValue("password")
 	confPassword := r.FormValue("confirmPassword")
 
-	// userList := params["name"]
-
-	// fmt.Println(params)
 	if confPassword == "" || username == "" || password == "" || email == "" {
 		http.Error(w, "all fields are required", http.StatusBadRequest)
 		return
@@ -32,7 +26,6 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 
 	if confPassword != password {
 		http.Error(w, "passwords do not match", http.StatusBadRequest)
-		// confPassError = "passwords do not match"
 		return
 	}
 	// confPassError = r.FormValue("confirmPasswordError")
@@ -53,7 +46,6 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	if error != nil {
 		http.Error(w, "failed to hash the password", http.StatusInternalServerError)
 		return
-		// panic(error)
 	}
 	
 result, err := h.DB.Exec(schema, username, string(hashedPassword), email)
@@ -165,6 +157,11 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		INSERT INTO sessions (sessionId, user_id, expires_at)
 		VALUES (?, ?, datetime('now', '+1 hour'))
 	`, sessionID, user_id)
+	if err != nil {
+		fmt.Println("DB error: ", err)
+		http.Error(w, "failed to save session", http.StatusInternalServerError)
+		return
+	}
 
 	cookie := &http.Cookie{
 		Name:     "session",
@@ -207,7 +204,6 @@ func (h *AuthHandler) GetUserIDFromSession(r *http.Request) (int, bool) {
 		FROM sessions 
 		WHERE sessionId = ?
 	`, cookie.Value).Scan(&userID, &expires)
-
 	if err != nil {
 		fmt.Println("error fetching user id from session: ", err.Error())
 		return 0, false
