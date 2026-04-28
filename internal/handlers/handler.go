@@ -2,12 +2,15 @@ package handlers
 
 import (
 	"database/sql"
+	"forum/internal/auth"
 	"html/template"
 	"log"
 	"net/http"
-
-	"forum/internal/auth"
 )
+
+type AuthService interface {
+	GetUserIDFromSession(r *http.Request) (int, bool)
+}
 
 type Handler struct {
 	DB   *sql.DB
