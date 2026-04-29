@@ -138,6 +138,12 @@ ul {
     border: 1px solid var(--border-color);
 }
 
+.pill:hover{
+    background: var(--primary-purple);
+    color: var(--text-main);
+
+}
+
 /* Animations */
 @keyframes fadeIn {
     from { opacity: 0; transform: translateY(10px); }
