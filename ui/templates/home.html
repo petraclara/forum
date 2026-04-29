@@ -74,9 +74,9 @@
                         <div class="post-timestamp"></div>
                     </div>
                 </div>
-                <!-- {{range .Categories}} -->
-                <span class="pill"></span>
-                <!-- {{end}} -->
+                {{range .Categories}}
+                <span class="pill"><span>{{.}}</span></span>
+                {{end}} 
             </div>
 
             <h3 class="post-title">{{.Title}}</h3>
