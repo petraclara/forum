@@ -77,7 +77,7 @@ func main() {
 	mux := http.NewServeMux()
 	// mux.HandleFunc("/{$}", root)
 	mux.HandleFunc("/", h.Home)
-	mux.HandleFunc("/registering", handleRegisterHtml)
+	mux.HandleFunc("/registering", a.ShowRegister)
 	mux.HandleFunc("/ping", ping)
 	mux.HandleFunc("/register", a.Register)
 	mux.HandleFunc("/log", handleLoginPage)

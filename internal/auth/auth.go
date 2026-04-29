@@ -17,6 +17,12 @@ type AuthHandler struct {
 	Renderer *handlers.Handler
 }
 
+func (h *AuthHandler) ShowRegister(w http.ResponseWriter, r *http.Request){
+	data := models.RegisterPageData{}
+	h.Renderer.RenderTemplate(w, "signup", data)
+
+}
+
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	username := r.FormValue("username")
 	email := r.FormValue("email")
