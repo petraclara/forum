@@ -17,6 +17,14 @@
     text-align: center;
 }
 
+.error-box {
+    background: #ff4d4f;
+    color: white;
+    padding: 10px;
+    margin-bottom: 12px;
+    border-radius: 6px;
+}
+
 .auth-card .brand {
     color: var(--primary-purple);
     font-size: 1.4rem;

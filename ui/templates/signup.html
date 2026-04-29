@@ -37,6 +37,11 @@
                 <label for="confirmPassword">Confirm Password</label>
                 <input type="password" name="confirmPassword" id="confirmPassword" class="input" placeholder="Confirm your password" required>
             </div>
+            <!-- {{if .Error}} -->
+<div class="error-box">
+    {{.Error}}
+</div>
+<!-- {{end}} -->
 
             <button type="submit" class="auth-btn">Create Account</button>
         </form>
