@@ -191,6 +191,13 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		renderError("Invalid email or password")
 		return
 	}
+
+	_, err = h.DB.Exec("DELETE FROM sessions WHERE user_id = ?", user_id)
+	if err != nil {
+		http.Error(w, "failed to clear old sessions", http.StatusInternalServerError)
+		return
+	}
+
 	u4, err := uuid.NewV4()
 	if err != nil {
 		http.Error(w, "server error", http.StatusInternalServerError)
@@ -261,7 +268,7 @@ func (h *AuthHandler) GetUserIDFromSession(r *http.Request) (int, bool) {
 func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
 	cookie, err := r.Cookie("session")
 	if err == nil {
-		h.DB.Exec("DELETE FROM sessions WHERE uuid = ?", cookie.Value)
+		h.DB.Exec("DELETE FROM sessions WHERE sessionId = ?", cookie.Value)
 	}
 
 	http.SetCookie(w, &http.Cookie{
