@@ -45,7 +45,7 @@
         <a href="/?category=Science" class="pill">Science</a>
         <a href="/?category=Music" class="pill">Music</a>
         <hr>
-        <a href="/" class="pill" style="background: var(--primary-purple); color: white;">Clear Filters</a>
+        <a href="/" class="pill active" >Clear Filters</a>
     </div>
             </div>
 
@@ -198,12 +198,28 @@ const currentUrl = window.location.pathname + window.location.search;
 // Remove existing active classes
 document.querySelectorAll('.nav-item').forEach(link => {
     link.classList.remove('active');
+
+});
+document.querySelectorAll('.pill').forEach(link => {
+    link.classList.remove('active');
+    
 });
 
 // Loop through links and match URL
 document.querySelectorAll('.nav-item').forEach(link => {
     const linkUrl = link.getAttribute('href');
+    console.log(linkUrl, currentUrl)
 
+    console.log(link.classList)
+    if (linkUrl === currentUrl) {
+        link.classList.add('active');
+    }
+});
+
+document.querySelectorAll('.pill').forEach(link => {
+    const linkUrl = link.getAttribute('href');
+    console.log(linkUrl, currentUrl)
+    console.log(link.classList)
     if (linkUrl === currentUrl) {
         link.classList.add('active');
     }
