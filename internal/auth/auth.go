@@ -5,12 +5,26 @@ import (
 	"fmt"
 	"net/http"
 
+	"forum/internal/handlers"
+	"forum/internal/handlers/models"
+
 	"github.com/gofrs/uuid/v5"
 	"golang.org/x/crypto/bcrypt"
 )
 
 type AuthHandler struct {
-	DB *sql.DB
+	DB       *sql.DB
+	Renderer *handlers.Handler
+}
+
+func (h *AuthHandler) ShowRegister(w http.ResponseWriter, r *http.Request){
+	data := models.RegisterPageData{}
+	h.Renderer.RenderTemplate(w, "signup", data)
+
+}
+func (h *AuthHandler) ShowLogin(w http.ResponseWriter, r *http.Request){
+	data := models.LoginPageData{}
+	h.Renderer.RenderTemplate(w, "login", data)
 }
 
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
@@ -24,8 +38,23 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	ID, ok := h.GetUserIDFromSession(r)
+
+	// var username string
+
+	if ok {
+		h.DB.QueryRow("SELECT username FROM users WHERE id = ?", ID).Scan(&username)
+	}
 	if confPassword != password {
-		http.Error(w, "passwords do not match", http.StatusBadRequest)
+		data := models.RegisterPageData{
+			BaseData: models.BaseData{
+				IsLoggedIn: ok,
+				Username:   username,
+			},
+			Error: "passwords dont match",
+		}
+
+		h.Renderer.RenderTemplate(w, "signup", data)
 		return
 	}
 	// confPassError = r.FormValue("confirmPasswordError")
@@ -33,7 +62,6 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	schema := `
 	INSERT INTO users (username, password_hash, email) VALUES (?, ?, ?)`
 
-	
 	// name = Firstname
 	// }
 
@@ -47,46 +75,46 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 		http.Error(w, "failed to hash the password", http.StatusInternalServerError)
 		return
 	}
-	
-result, err := h.DB.Exec(schema, username, string(hashedPassword), email)
-if err != nil {
-    http.Error(w, "failed to save data email or username is already taken", http.StatusInternalServerError)
-    return
-}
 
-userID, err := result.LastInsertId()
-if err != nil {
-    http.Error(w, "failed to get user id", http.StatusInternalServerError)
-    return
-}
-u4, err := uuid.NewV4()
-if err != nil {
-    http.Error(w, "server error", http.StatusInternalServerError)
-    return
-}
+	result, err := h.DB.Exec(schema, username, string(hashedPassword), email)
+	if err != nil {
+		data := models.RegisterPageData{
+			Error: "Failed to save data email or username is already taken",
+		}
+		h.Renderer.RenderTemplate(w, "signup", data)
+		return
+	}
 
-sessionID := u4.String()
+	userID, err := result.LastInsertId()
+	if err != nil {
+		http.Error(w, "failed to get user id", http.StatusInternalServerError)
+		return
+	}
+	u4, err := uuid.NewV4()
+	if err != nil {
+		http.Error(w, "server error", http.StatusInternalServerError)
+		return
+	}
 
-_, err = h.DB.Exec(`
+	sessionID := u4.String()
+
+	_, err = h.DB.Exec(`
     INSERT INTO sessions (sessionId, user_id, expires_at)
     VALUES (?, ?, datetime('now', '+1 hour'))
 `, sessionID, userID)
+	if err != nil {
+		http.Error(w, "failed to create session", http.StatusInternalServerError)
+		return
+	}
 
-if err != nil {
-    http.Error(w, "failed to create session", http.StatusInternalServerError)
-    return
-}
-
-cookie := &http.Cookie{
-    Name:     "session",
-    Value:    sessionID,
-    Path:     "/",
-    HttpOnly: true,
-    MaxAge:   3600,
-}
-http.SetCookie(w, cookie)
-
-
+	cookie := &http.Cookie{
+		Name:     "session",
+		Value:    sessionID,
+		Path:     "/",
+		HttpOnly: true,
+		MaxAge:   3600,
+	}
+	http.SetCookie(w, cookie)
 
 	http.Redirect(w, r, "/", http.StatusSeeOther)
 	return
@@ -115,8 +143,26 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	email := r.FormValue("email")
 	password := r.FormValue("password")
 
+	userID, ok := h.GetUserIDFromSession(r)
+	var username string
+	if ok {
+		h.DB.QueryRow("SELECT username FROM users WHERE id = ?", userID).Scan(&username)
+	}
+
+	renderError := func(msg string) {
+		data := models.LoginPageData{
+			BaseData: models.BaseData{
+				IsLoggedIn: ok,
+				Username:   username,
+			},
+			Error: msg,
+			Email: email,
+		}
+		h.Renderer.RenderTemplate(w, "login", data)
+	}
+
 	if email == "" || password == "" {
-		http.Error(w, "all fields must be filled", http.StatusBadRequest)
+		renderError("all fields must be filled")
 		return
 	}
 
@@ -142,7 +188,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 	err := bcrypt.CompareHashAndPassword([]byte(dbpassword), []byte(password))
 	if err != nil {
-		http.Error(w, "user unknown try again", http.StatusForbidden)
+		renderError("Invalid email or password")
 		return
 	}
 	u4, err := uuid.NewV4()
@@ -182,7 +228,6 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	// 	return
 	// }
 
-
 	// for row.Next() {
 	// 	// var username, password string
 	// 	row.Scan(&username, &password)
@@ -214,19 +259,18 @@ func (h *AuthHandler) GetUserIDFromSession(r *http.Request) (int, bool) {
 }
 
 func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
-    
-    cookie, err := r.Cookie("session")
-    if err == nil {
-          h.DB.Exec("DELETE FROM sessions WHERE uuid = ?", cookie.Value)
-    }
+	cookie, err := r.Cookie("session")
+	if err == nil {
+		h.DB.Exec("DELETE FROM sessions WHERE uuid = ?", cookie.Value)
+	}
 
-     http.SetCookie(w, &http.Cookie{
-        Name:     "session",
-        Value:    "",
-        Path:     "/",
-        MaxAge:   -1, 
-        HttpOnly: true,
-    })
+	http.SetCookie(w, &http.Cookie{
+		Name:     "session",
+		Value:    "",
+		Path:     "/",
+		MaxAge:   -1,
+		HttpOnly: true,
+	})
 
-     http.Redirect(w, r, "/log", http.StatusSeeOther)
+	http.Redirect(w, r, "/log", http.StatusSeeOther)
 }

@@ -41,9 +41,20 @@
     color: var(--text-muted);
 }
 
+
+
 .nav-item:hover, .nav-item.active {
     background: var(--bg-card);
     color: var(--primary-purple);
+}
+/* .pill{
+    background: var(--bg-card);
+    color: var(--primary-purple);
+} */
+
+.active{
+     background: var(--primary-purple);
+    color: var(--text-main);
 }
 
 .filter-tags {
@@ -242,4 +253,12 @@
 
 @media (max-width: 900px) {
     .sidebar { display: none; }
+}
+
+.error{
+    color: red;
+}
+
+.hidden{
+    display: none;
 }
