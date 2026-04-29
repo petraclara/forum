@@ -52,7 +52,7 @@
     color: var(--primary-purple);
 } */
 
-.active{
+.pill.active{
      background: var(--primary-purple);
     color: var(--text-main);
 }
