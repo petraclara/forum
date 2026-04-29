@@ -22,6 +22,10 @@ func (h *AuthHandler) ShowRegister(w http.ResponseWriter, r *http.Request){
 	h.Renderer.RenderTemplate(w, "signup", data)
 
 }
+func (h *AuthHandler) ShowLogin(w http.ResponseWriter, r *http.Request){
+	data := models.LoginPageData{}
+	h.Renderer.RenderTemplate(w, "login", data)
+}
 
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	username := r.FormValue("username")
