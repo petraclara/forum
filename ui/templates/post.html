@@ -13,7 +13,7 @@
         <div class="logo">Forum</div>
         <div class="nav-actions">
             <button class="btn-outline">Profile</button>
-            <button class="btn-outline">Log Out</button>
+            <a href="/logout" class="btn-outline" style="text-decoration: none;">Log Out</a>
         </div>
     </nav>
 
@@ -22,10 +22,11 @@
             <h1>Create a New Post</h1>
             <p class="subtitle">Share your thoughts with the community</p>
 
-            <form method="POST" action="/sendpost">
+            <form id="post_article" method="POST" action="/sendpost">
                 <div class="form-group">
                     <label for="title">Title</label>
-                    <input type="text" name="postitle" id="title" placeholder="What's on your mind?">
+                    <input class="postTitle" type="text" name="postitle" id="title" placeholder="What's on your mind?">
+                    <p class="errorTitle hidden">Title is empty</p>
                 </div>
 
               <div class="form-group">
@@ -56,16 +57,47 @@
 
                 <div class="form-group">
                     <label for="content">Content</label>
-                    <textarea name="postContent" id="content" placeholder="Write your post here..."></textarea>
+                    <textarea class="postContent" name="postContent" id="content" placeholder="Write your post here..."></textarea>
+                    <p class="errorContent hidden">Content is empty</p>
                 </div>
 
                 <div class="form-footer">
-                    <button type="submit" class="btn-publish">Publish Post</button>
-                    <button type="button" class="btn-cancel">Cancel</button>
+                    <button onclick="checkPost()" class="btn-publish publishPost">Publish Post</button>
+                    <button type="button"  class="btn-cancel" ><a href="/">Cancel</a></button>
                 </div>
             </form>
         </section>
     </main>
+
+    <script>
+        function checkPost(){
+            const publishPost = document.querySelector(".publishPost")
+            const ContentPost = document.querySelector(".postContent")
+            const titlePost = document.querySelector(".postTitle")
+            const errorTitle = document.querySelector(".errorTitle")
+            const errorContent = document.querySelector(".errorContent")
+            if (titlePost.value == ""){
+                event.preventDefault()
+                errorTitle.classList.remove("hidden")
+                                console.log(publishPost)
+
+            }else if (ContentPost.value == "") {
+                                event.preventDefault()
+
+                errorContent.classList.remove("hidden")
+            }else if (ContentPost == "" && titlePost == "") {
+                                event.preventDefault()
+
+                errorContent.classList.remove("hidden")
+                errorTitle.classList.remove("hidden")
+            }else{
+                errorTitle.classList.add("hidden")
+                errorContent.classList.add("hidden")
+                console.log(publishPost)
+                publishPost.setAttribute("type", "submit")
+            }
+        }
+    </script>
 
 </body>
 </html>  

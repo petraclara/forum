@@ -14,17 +14,11 @@ type AuthHandler struct {
 }
 
 func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
-	// http.ServeFile(w, r, "ui/templates/register.html")
-
-	// Firstname := r.FormValue("name")
 	username := r.FormValue("username")
 	email := r.FormValue("email")
 	password := r.FormValue("password")
 	confPassword := r.FormValue("confirmPassword")
 
-	// userList := params["name"]
-
-	// fmt.Println(params)
 	if confPassword == "" || username == "" || password == "" || email == "" {
 		http.Error(w, "all fields are required", http.StatusBadRequest)
 		return
@@ -32,7 +26,6 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 
 	if confPassword != password {
 		http.Error(w, "passwords do not match", http.StatusBadRequest)
-		// confPassError = "passwords do not match"
 		return
 	}
 	// confPassError = r.FormValue("confirmPasswordError")
@@ -53,11 +46,11 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	if error != nil {
 		http.Error(w, "failed to hash the password", http.StatusInternalServerError)
 		return
-		// panic(error)
 	}
+	
 result, err := h.DB.Exec(schema, username, string(hashedPassword), email)
 if err != nil {
-    http.Error(w, "failed to save data", http.StatusInternalServerError)
+    http.Error(w, "failed to save data email or username is already taken", http.StatusInternalServerError)
     return
 }
 
@@ -118,7 +111,7 @@ http.SetCookie(w, cookie)
 }
 
 func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
-	user := r.FormValue("username")
+	// user := r.FormValue("username")
 	email := r.FormValue("email")
 	password := r.FormValue("password")
 
@@ -164,6 +157,11 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		INSERT INTO sessions (sessionId, user_id, expires_at)
 		VALUES (?, ?, datetime('now', '+1 hour'))
 	`, sessionID, user_id)
+	if err != nil {
+		fmt.Println("DB error: ", err)
+		http.Error(w, "failed to save session", http.StatusInternalServerError)
+		return
+	}
 
 	cookie := &http.Cookie{
 		Name:     "session",
@@ -173,6 +171,8 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 		MaxAge:   3600,
 	}
 	http.SetCookie(w, cookie)
+	http.Redirect(w, r, "/", http.StatusSeeOther)
+	return
 
 	fmt.Fprintf(w, "Welcome back %v", dbemail)
 	fmt.Println(dbpassword)
@@ -182,13 +182,11 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	// 	return
 	// }
 
-	fmt.Println(dbemail, user)
 
 	// for row.Next() {
 	// 	// var username, password string
 	// 	row.Scan(&username, &password)
 
-	fmt.Fprintf(w, "Welcome back %v", dbemail)
 	// }
 }
 
@@ -206,7 +204,6 @@ func (h *AuthHandler) GetUserIDFromSession(r *http.Request) (int, bool) {
 		FROM sessions 
 		WHERE sessionId = ?
 	`, cookie.Value).Scan(&userID, &expires)
-
 	if err != nil {
 		fmt.Println("error fetching user id from session: ", err.Error())
 		return 0, false
@@ -214,4 +211,22 @@ func (h *AuthHandler) GetUserIDFromSession(r *http.Request) (int, bool) {
 	fmt.Println("user id from session: ", userID)
 
 	return userID, true
+}
+
+func (h *AuthHandler) Logout(w http.ResponseWriter, r *http.Request) {
+    
+    cookie, err := r.Cookie("session")
+    if err == nil {
+          h.DB.Exec("DELETE FROM sessions WHERE uuid = ?", cookie.Value)
+    }
+
+     http.SetCookie(w, &http.Cookie{
+        Name:     "session",
+        Value:    "",
+        Path:     "/",
+        MaxAge:   -1, 
+        HttpOnly: true,
+    })
+
+     http.Redirect(w, r, "/log", http.StatusSeeOther)
 }
