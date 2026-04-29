@@ -80,7 +80,7 @@ func main() {
 	mux.HandleFunc("/registering", a.ShowRegister)
 	mux.HandleFunc("/ping", ping)
 	mux.HandleFunc("/register", a.Register)
-	mux.HandleFunc("/log", handleLoginPage)
+	mux.HandleFunc("/log", a.ShowLogin)
 	mux.HandleFunc("/login", a.Login)
 	mux.HandleFunc("/comment", h.Comment)
 	mux.HandleFunc("/sendpost", h.SendPost)
