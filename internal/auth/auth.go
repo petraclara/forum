@@ -133,8 +133,26 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 	email := r.FormValue("email")
 	password := r.FormValue("password")
 
+	userID, ok := h.GetUserIDFromSession(r)
+	var username string
+	if ok {
+		h.DB.QueryRow("SELECT username FROM users WHERE id = ?", userID).Scan(&username)
+	}
+
+	renderError := func(msg string) {
+		data := models.LoginPageData{
+			BaseData: models.BaseData{
+				IsLoggedIn: ok,
+				Username:   username,
+			},
+			Error: msg,
+			Email: email,
+		}
+		h.Renderer.RenderTemplate(w, "login", data)
+	}
+
 	if email == "" || password == "" {
-		http.Error(w, "all fields must be filled", http.StatusBadRequest)
+		renderError("all fields must be filled")
 		return
 	}
 
@@ -160,7 +178,7 @@ func (h *AuthHandler) Login(w http.ResponseWriter, r *http.Request) {
 
 	err := bcrypt.CompareHashAndPassword([]byte(dbpassword), []byte(password))
 	if err != nil {
-		http.Error(w, "user unknown try again", http.StatusForbidden)
+		renderError("Invalid email or password")
 		return
 	}
 	u4, err := uuid.NewV4()
