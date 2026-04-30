@@ -7,4 +7,6 @@ type Comment struct {
 	Post_id  int
 	Username string
 	Initial  string
+	LikeCount int
+	DislikeCount int
 }
