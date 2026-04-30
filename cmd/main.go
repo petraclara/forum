@@ -86,6 +86,7 @@ func main() {
 	mux.HandleFunc("/sendpost", h.SendPost)
 	mux.HandleFunc("/post", handlePostPage)
 	mux.HandleFunc("/like", h.Like)
+		mux.HandleFunc("/like-comment", h.LikeComment)
 	mux.Handle("/static/", http.StripPrefix("/static/", http.FileServer(http.Dir("./ui/static/"))))
 	mux.HandleFunc("/logout", a.Logout)
 	fmt.Println("server running on port 8080")
