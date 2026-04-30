@@ -137,7 +137,9 @@ ORDER BY p.created_at DESC`
 	c.comment, 
 	c.user_id, 
 	c.post_id,
-	u.username
+	u.username,
+	(SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND value = 1) AS likes,
+    (SELECT COUNT(*) FROM comment_reactions WHERE comment_id = c.id AND value = -1) AS dislikes
 FROM comments c
 LEFT JOIN users u ON c.user_id = u.id
 WHERE c.post_id = ?`
@@ -152,6 +154,8 @@ WHERE c.post_id = ?`
 					&c.User_id,
 					&c.Post_id,
 					&c.Username,
+					&c.LikeCount,
+					&c.DislikeCount,
 				)
 				if err != nil {
 					log.Println("scan error:", err)
