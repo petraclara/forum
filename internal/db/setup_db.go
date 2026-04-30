@@ -94,6 +94,19 @@ func Setup(database *sql.DB) {
 		)`
 	_, err = database.Exec(schemaLikes)
 
+
+schemaCommentReactions := `
+
+	CREATE TABLE IF NOT EXISTS comment_reactions(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    comment_id INTEGER NOT NULL,
+    value INTEGER NOT NULL,
+    UNIQUE(user_id, comment_id)
+);`
+_,err = database.Exec(schemaCommentReactions)
+
+
 	if err != nil {
 		fmt.Printf("failed to create tables: %v\n", err)
 		return
