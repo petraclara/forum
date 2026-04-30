@@ -262,3 +262,31 @@
 .hidden{
     display: none;
 }
+
+.comment-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 6px; /* controls closeness */
+  padding-bottom: 6px;
+}
+
+.avatar-sm {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--primary-purple);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 10px;
+}
+
+.author-name-sm {
+  font-size: 0.85rem;
+} 

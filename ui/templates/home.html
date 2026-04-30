@@ -118,12 +118,14 @@
                 <div class="comments-list">
                     {{range .Comments}}
                     <div class="comment-item">
-                        <div class="comment-header" style="display: flex; justify-content: space-between;">
-                             <div style="display: flex;"></div>
-                            <div class="avatar-sm" style="width: 24px; height: 24px; border-radius: 50%; background: var(--primary-purple); display: flex;font-size: 10px; margin-right: 8px;">{{.Initial}}</div>
-                            <span class="author-name" style="font-size: 0.85rem;">{{.Username}}</span>
-                        </div>
+                        <div class="comment-header">
+    <div class="user-info">
+        <div class="avatar-sm">{{.Initial}}</div>
+        <span class="author-name-sm">{{.Username}}</span>
+    </div>
+</div>
                               <form action="/like-comment" method="POST" style="display:flex; gap: 8px;">
+                                  <p style="font-size: 0.9rem; margin-top: 8px; color: var(--text-muted);">{{.Comment}}</p>
                                     <input type="hidden" name="comment_id" value="{{.ID}}">
                                         <button name="value" value="1" class="btn action-btn like" style="padding: 2px 6px; font-size: 0.75rem; background: none; border: 1px solid var(--border-color); cursor: pointer;">
                                             👍 <span>{{.LikeCount}}</span>
@@ -133,7 +135,6 @@
                                         </button>
                                     </form>
                     </div>
-                        <p style="font-size: 0.9rem; margin-top: 8px; color: var(--text-muted);">{{.Comment}}</p>
                     </div>
                     {{end}}
                 </div>
