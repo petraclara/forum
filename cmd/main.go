@@ -71,8 +71,13 @@ func main() {
 	db.Setup(database)
 
 	// 3. Create handler with dependency injection
-	a := &auth.AuthHandler{DB: database}
-	h := &handlers.Handler{DB: database, Auth: a}
+	h := &handlers.Handler{DB: database}
+	a := &auth.AuthHandler{
+		DB:       database,
+		Renderer: h,
+	}
+
+	h.Auth = a
 
 	mux := http.NewServeMux()
 	// mux.HandleFunc("/{$}", root)
