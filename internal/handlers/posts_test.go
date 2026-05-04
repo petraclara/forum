@@ -38,13 +38,14 @@ func TestSendPost_Unauthorized(t *testing.T) {
 		"postitle":    "My Post",
 		"postContent": "Some content",
 	}, nil))
+if w.Code != http.StatusSeeOther {
+	t.Errorf("expected 303, got %d", w.Code)
+}
 
-	if w.Code != http.StatusUnauthorized {
-		t.Errorf("expected 401, got %d", w.Code)
-	}
-	if !strings.Contains(w.Body.String(), "unauthorized") {
-		t.Errorf("unexpected body: %s", w.Body.String())
-	}
+if loc := w.Header().Get("Location"); loc != "/log" {
+	t.Errorf("expected redirect to /log, got %s", loc)
+}
+	
 }
 
 func TestSendPost_MissingTitle(t *testing.T) {
