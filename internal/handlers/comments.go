@@ -10,6 +10,11 @@ func (h *Handler) Comment(w http.ResponseWriter, r *http.Request) {
 	content := r.FormValue("content")
 	postID, err := strconv.Atoi(r.FormValue("post_id"))
 
+if err != nil || postID <= 0 {
+	http.Error(w, "invalid post_id", http.StatusBadRequest)
+	return
+}
+
 	user_id, ok := h.Auth.GetUserIDFromSession(r)
 	if !ok {
 		http.Redirect(w, r, "/log", http.StatusSeeOther)
