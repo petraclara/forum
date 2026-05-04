@@ -5,23 +5,27 @@ import (
 	"fmt"
 	"net/http"
 
-	"forum/internal/handlers"
+	// "forum/internal/handlers"
 	"forum/internal/handlers/models"
 
 	"github.com/gofrs/uuid/v5"
 	"golang.org/x/crypto/bcrypt"
 )
 
+type TemplateRenderer interface {
+	RenderTemplate(w http.ResponseWriter, tmpl string, data interface{})
+}
+
 type AuthHandler struct {
 	DB       *sql.DB
-	Renderer *handlers.Handler
+	Renderer TemplateRenderer
 }
 
 func (h *AuthHandler) ShowRegister(w http.ResponseWriter, r *http.Request){
 	data := models.RegisterPageData{}
 	h.Renderer.RenderTemplate(w, "signup", data)
-
 }
+
 func (h *AuthHandler) ShowLogin(w http.ResponseWriter, r *http.Request){
 	data := models.LoginPageData{}
 	h.Renderer.RenderTemplate(w, "login", data)
