@@ -37,9 +37,9 @@ func TestLike_Unauthorized(t *testing.T) {
 		"value":   "1",
 	}))
 
-	if w.Code != http.StatusUnauthorized {
-		t.Errorf("expected 401, got %d", w.Code)
-	}
+	if loc := w.Header().Get("Location"); loc != "/log" {
+	t.Errorf("expected redirect to /log, got %s", loc)
+}
 }
 
 func TestLike_NewReaction(t *testing.T) {
