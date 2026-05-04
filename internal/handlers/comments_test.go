@@ -46,11 +46,18 @@ func TestComment_Unauthorized(t *testing.T) {
 		"post_id": "1",
 	}))
 
-	if w.Code != http.StatusUnauthorized {
-		t.Errorf("expected 401, got %d", w.Code)
+	// if w.Code != http.StatusUnauthorized {
+	// 	t.Errorf("expected 401, got %d", w.Code)
+	// }
+	// if !strings.Contains(w.Body.String(), "unauthorized") {
+	// 	t.Errorf("unexpected body: %s", w.Body.String())
+	// }
+
+	if w.Code != http.StatusSeeOther {
+		t.Errorf("expected 303, got  %d", w.Code)
 	}
-	if !strings.Contains(w.Body.String(), "unauthorized") {
-		t.Errorf("unexpected body: %s", w.Body.String())
+	if w.Header().Get("Location") != "/log" {
+		t.Errorf("expected redirect to /log, got %s", w.Header().Get("Location"))
 	}
 }
 
@@ -77,12 +84,9 @@ func TestComment_EmptyContent(t *testing.T) {
 		t.Errorf("unexpected body: %s", w.Body.String())
 	}
 }
-
 func TestComment_InvalidPostID(t *testing.T) {
-	db, _, err := sqlmock.New()
-	if err != nil {
-		t.Fatalf("failed to create sqlmock: %v", err)
-	}
+	db, _, _ := sqlmock.New()
+
 	h := &Handler{
 		DB:   db,
 		Auth: &mockAuth{ok: true, userID: 1},
@@ -94,10 +98,8 @@ func TestComment_InvalidPostID(t *testing.T) {
 		"post_id": "notanumber",
 	}))
 
-	// currently the handler ignores the strconv error and postID becomes 0
-	// this test documents the current behaviour — ideally should be 400
-	if w.Code == http.StatusUnauthorized {
-		t.Errorf("should not be unauthorized for invalid post_id")
+	if w.Code != http.StatusBadRequest {
+		t.Errorf("expected 400 for invalid post_id, got %d", w.Code)
 	}
 }
 
@@ -123,6 +125,10 @@ func TestComment_DBError(t *testing.T) {
 
 	// handler only prints the error and doesn't write an HTTP error response
 	// so the client gets a blank 200 — documenting current behaviour
+	// if w.Code != http.StatusOK {
+	// 	t.Errorf("expected 200 (no http error written on db fail), got %d", w.Code)
+	// }
+
 	if w.Code != http.StatusOK {
 		t.Errorf("expected 200 (no http error written on db fail), got %d", w.Code)
 	}
