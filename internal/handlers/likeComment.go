@@ -1,9 +1,11 @@
 package handlers
 
 import (
-	"fmt"
+	// "fmt"
 	"net/http"
 	"strconv"
+	"log"
+	"database/sql"
 )
 
 func (h *Handler) LikeComment(w http.ResponseWriter, r *http.Request) {
@@ -16,15 +18,43 @@ func (h *Handler) LikeComment(w http.ResponseWriter, r *http.Request) {
 	commentID, _ := strconv.Atoi(r.FormValue("comment_id"))
 	value, _ := strconv.Atoi(r.FormValue("value"))
 
-	_, err := h.DB.Exec(`
-		INSERT INTO comment_reactions (user_id, comment_id, value)
-		VALUES (?, ?, ?)
-		ON CONFLICT(user_id, comment_id)
-		DO UPDATE SET value = excluded.value
-	`, userID, commentID, value)
-	if err != nil {
-		fmt.Println("error liking comment:", err)
+	var existing int
+
+	err := h.DB.QueryRow(
+		`SELECT value FROM comment_reactions WHERE user_id= ? AND comment_id = ?`, userID,commentID,).Scan(&existing)
+
+		switch{
+		case err == sql.ErrNoRows:
+			_,err = h.DB.Exec(
+				`INSERT INTO comment_reactions (user_id, comment_id, value) VALUES (?, ?, ?)` ,
+				userID, commentID, value,
+			)
+		case err != nil:
+			log.Println("query error:", err)
+		
+	default:
+		if existing == value {
+			_,err = h.DB.Exec(
+				`DELETE FROM comment_reactions WHERE user_id = ? AND comment_id = ?`,
+				userID, commentID,
+			)
+		}else {
+			_,err = h.DB.Exec(
+				`UPDATE comment_reactions SET value = ? WHERE user_id = ? AND comment_id = ?`,
+				value, userID, commentID,
+			)
+		}
 	}
+
+		if err != nil {
+			log.Println("reaction write error: ", err)
+		}
+
+		ref := r.Header.Get("Referer")
+		if ref == ""{
+			ref = "/"
+		}
+
 
 	http.Redirect(w, r, r.Referer(), http.StatusSeeOther)
 }
