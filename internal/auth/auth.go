@@ -38,7 +38,15 @@ func (h *AuthHandler) Register(w http.ResponseWriter, r *http.Request) {
 	confPassword := r.FormValue("confirmPassword")
 
 	if confPassword == "" || username == "" || password == "" || email == "" {
-		http.Error(w, "all fields are required", http.StatusBadRequest)
+		data := models.RegisterPageData{
+			BaseData: models.BaseData{
+				// IsLoggedIn: ok,
+				Username:   username,
+			},
+			Error: "all fields are required",
+		}
+
+		h.Renderer.RenderTemplate(w, "signup", data)
 		return
 	}
 
