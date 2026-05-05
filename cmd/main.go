@@ -42,20 +42,6 @@ func ping(w http.ResponseWriter, r *http.Request) {
 	}
 }
 
-func handleLoginPage(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, "ui/templates/login.html")
-}
-
-func handleRegisterHtml(w http.ResponseWriter, r *http.Request) {
-	// fs := http.FileServer(http.Dir("./ui/templates/register.html"))
-	http.ServeFile(w, r, "ui/templates/signup.html")
-	// http.Handle("registering", fs)
-	// fs.ServeHTTP(w,r)
-}
-
-func handleHomePage(w http.ResponseWriter, r *http.Request) {
-	http.ServeFile(w, r, "ui/templates/home.html")
-}
 
 func handlePostPage(w http.ResponseWriter, r *http.Request) {
 	http.ServeFile(w, r, "ui/templates/post.html")
